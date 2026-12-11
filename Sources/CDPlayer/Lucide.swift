@@ -2,22 +2,16 @@ import SwiftUI
 import AppKit
 
 /// Lucide (https://lucide.dev, ISC) の SVG をテンプレート画像として読む。
-/// .app では Contents/Resources/Icons、swift run のときはリポジトリの Assets/Icons から読む。
+/// .app の Contents/Resources/Icons から読む(build-app.sh がコピーする)。
+/// ソースのパスをバイナリに埋め込まへんように、#filePath は使わへん。
 enum LucideIcon {
     private static var cache: [String: NSImage] = [:]
-
-    private static let sourceDir = URL(fileURLWithPath: #filePath)
-        .deletingLastPathComponent()      // Sources/CDPlayer
-        .deletingLastPathComponent()      // Sources
-        .deletingLastPathComponent()      // リポジトリ
-        .appendingPathComponent("Assets/Icons")
 
     static func image(_ name: String, size: CGFloat) -> NSImage? {
         let key = "\(name)@\(size)"
         if let cached = cache[key] { return cached }
-        let url = Bundle.main.url(forResource: name, withExtension: "svg", subdirectory: "Icons")
-            ?? sourceDir.appendingPathComponent("\(name).svg")
-        guard let base = NSImage(contentsOf: url), let img = base.copy() as? NSImage else { return nil }
+        guard let url = Bundle.main.url(forResource: name, withExtension: "svg", subdirectory: "Icons"),
+              let base = NSImage(contentsOf: url), let img = base.copy() as? NSImage else { return nil }
         img.size = NSSize(width: size, height: size)
         img.isTemplate = true
         cache[key] = img
